@@ -24,6 +24,16 @@ on:
 # Instead the `gate` job decides. A scheduled tick that finds the stream
 # already live stands down and leaves it alone; one that finds it dead takes
 # over. A manual dispatch always wins, because that is the restart button.
+# Workflow-level, and it HAS to be here. A called workflow's token is capped by
+# the CALLER's workflow-level permissions, not by the repo default -- without
+# this the legs are refused at startup with "The nested job 'leg' is requesting
+# 'contents: write', but is only allowed 'contents: read'". The same
+# `permissions:` on the job itself was enough while this was one plain job, and
+# silently is not once the job is behind `uses:`.
+permissions:
+  contents: write
+  actions: write
+
 jobs:
   gate:
     runs-on: ubuntu-latest
