@@ -79,10 +79,30 @@ jobs:
             echo "go=false" >> "$GITHUB_OUTPUT"
           fi
 
-  # Four legs, ~5h57m each, end to end = about 24h of continuous coverage from
-  # ONE scheduled tick. `if: !cancelled()` is required: the stream step ends by
-  # hitting `timeout 355m`, which returns non-zero, so a plain `needs:` would
-  # see "failed" and skip the rest of the day.
+  # 28 legs, ~5h57m each = about 7 DAYS of continuous coverage from ONE
+  # scheduled tick. Four legs (~24h) was not enough, and the reason is worth
+  # writing down: the chain itself never missed a beat (handoffs measured at
+  # 2-3 s), but when a chain ENDED, starting the next one still depended on a
+  # cron tick landing -- and GitHub dropped them. Measured holes after a clean
+  # 23h48m chain: 12h54m (12-09 -> 12-10) and 8h53m (12-11, chain ended 12:01Z,
+  # nothing until a manual dispatch at 20:55Z). Real coverage was ~70%.
+  #
+  # A job is hard-capped at 360 min, so leg LENGTH cannot grow -- only leg
+  # COUNT. A workflow RUN may last 35 days and a run may hold up to 256 jobs,
+  # so 28 is well inside both. The repo is public, so the runner minutes are
+  # free. This does not make the scheduler reliable; it makes a dropped tick
+  # cost a hole every ~7 days instead of every day.
+  #
+  # `if: !cancelled()` is required on every leg after the first: the stream
+  # step ends by hitting `timeout 355m`, which returns non-zero, so a plain
+  # `needs:` would read "failed" and skip the whole rest of the chain. Judge a
+  # leg by DURATION (~357 min = healthy), never by its conclusion.
+  #
+  # TRADE-OFF, deliberate: a running chain keeps the code it was dispatched
+  # with, so a fix pushed mid-chain does not reach the remaining legs. With a
+  # 7-day chain that wait is long -- make a fix live with a manual dispatch,
+  # which the gate lets take over.
+
   leg1:
     needs: gate
     if: ${{ needs.gate.outputs.go == 'true' }}
@@ -114,3 +134,195 @@ jobs:
     secrets: inherit
     with:
       leg: '4'
+
+  leg5:
+    needs: [gate, leg4]
+    if: ${{ !cancelled() && needs.gate.outputs.go == 'true' }}
+    uses: ./.github/workflows/stream-leg.yml
+    secrets: inherit
+    with:
+      leg: '5'
+
+  leg6:
+    needs: [gate, leg5]
+    if: ${{ !cancelled() && needs.gate.outputs.go == 'true' }}
+    uses: ./.github/workflows/stream-leg.yml
+    secrets: inherit
+    with:
+      leg: '6'
+
+  leg7:
+    needs: [gate, leg6]
+    if: ${{ !cancelled() && needs.gate.outputs.go == 'true' }}
+    uses: ./.github/workflows/stream-leg.yml
+    secrets: inherit
+    with:
+      leg: '7'
+
+  leg8:
+    needs: [gate, leg7]
+    if: ${{ !cancelled() && needs.gate.outputs.go == 'true' }}
+    uses: ./.github/workflows/stream-leg.yml
+    secrets: inherit
+    with:
+      leg: '8'
+
+  leg9:
+    needs: [gate, leg8]
+    if: ${{ !cancelled() && needs.gate.outputs.go == 'true' }}
+    uses: ./.github/workflows/stream-leg.yml
+    secrets: inherit
+    with:
+      leg: '9'
+
+  leg10:
+    needs: [gate, leg9]
+    if: ${{ !cancelled() && needs.gate.outputs.go == 'true' }}
+    uses: ./.github/workflows/stream-leg.yml
+    secrets: inherit
+    with:
+      leg: '10'
+
+  leg11:
+    needs: [gate, leg10]
+    if: ${{ !cancelled() && needs.gate.outputs.go == 'true' }}
+    uses: ./.github/workflows/stream-leg.yml
+    secrets: inherit
+    with:
+      leg: '11'
+
+  leg12:
+    needs: [gate, leg11]
+    if: ${{ !cancelled() && needs.gate.outputs.go == 'true' }}
+    uses: ./.github/workflows/stream-leg.yml
+    secrets: inherit
+    with:
+      leg: '12'
+
+  leg13:
+    needs: [gate, leg12]
+    if: ${{ !cancelled() && needs.gate.outputs.go == 'true' }}
+    uses: ./.github/workflows/stream-leg.yml
+    secrets: inherit
+    with:
+      leg: '13'
+
+  leg14:
+    needs: [gate, leg13]
+    if: ${{ !cancelled() && needs.gate.outputs.go == 'true' }}
+    uses: ./.github/workflows/stream-leg.yml
+    secrets: inherit
+    with:
+      leg: '14'
+
+  leg15:
+    needs: [gate, leg14]
+    if: ${{ !cancelled() && needs.gate.outputs.go == 'true' }}
+    uses: ./.github/workflows/stream-leg.yml
+    secrets: inherit
+    with:
+      leg: '15'
+
+  leg16:
+    needs: [gate, leg15]
+    if: ${{ !cancelled() && needs.gate.outputs.go == 'true' }}
+    uses: ./.github/workflows/stream-leg.yml
+    secrets: inherit
+    with:
+      leg: '16'
+
+  leg17:
+    needs: [gate, leg16]
+    if: ${{ !cancelled() && needs.gate.outputs.go == 'true' }}
+    uses: ./.github/workflows/stream-leg.yml
+    secrets: inherit
+    with:
+      leg: '17'
+
+  leg18:
+    needs: [gate, leg17]
+    if: ${{ !cancelled() && needs.gate.outputs.go == 'true' }}
+    uses: ./.github/workflows/stream-leg.yml
+    secrets: inherit
+    with:
+      leg: '18'
+
+  leg19:
+    needs: [gate, leg18]
+    if: ${{ !cancelled() && needs.gate.outputs.go == 'true' }}
+    uses: ./.github/workflows/stream-leg.yml
+    secrets: inherit
+    with:
+      leg: '19'
+
+  leg20:
+    needs: [gate, leg19]
+    if: ${{ !cancelled() && needs.gate.outputs.go == 'true' }}
+    uses: ./.github/workflows/stream-leg.yml
+    secrets: inherit
+    with:
+      leg: '20'
+
+  leg21:
+    needs: [gate, leg20]
+    if: ${{ !cancelled() && needs.gate.outputs.go == 'true' }}
+    uses: ./.github/workflows/stream-leg.yml
+    secrets: inherit
+    with:
+      leg: '21'
+
+  leg22:
+    needs: [gate, leg21]
+    if: ${{ !cancelled() && needs.gate.outputs.go == 'true' }}
+    uses: ./.github/workflows/stream-leg.yml
+    secrets: inherit
+    with:
+      leg: '22'
+
+  leg23:
+    needs: [gate, leg22]
+    if: ${{ !cancelled() && needs.gate.outputs.go == 'true' }}
+    uses: ./.github/workflows/stream-leg.yml
+    secrets: inherit
+    with:
+      leg: '23'
+
+  leg24:
+    needs: [gate, leg23]
+    if: ${{ !cancelled() && needs.gate.outputs.go == 'true' }}
+    uses: ./.github/workflows/stream-leg.yml
+    secrets: inherit
+    with:
+      leg: '24'
+
+  leg25:
+    needs: [gate, leg24]
+    if: ${{ !cancelled() && needs.gate.outputs.go == 'true' }}
+    uses: ./.github/workflows/stream-leg.yml
+    secrets: inherit
+    with:
+      leg: '25'
+
+  leg26:
+    needs: [gate, leg25]
+    if: ${{ !cancelled() && needs.gate.outputs.go == 'true' }}
+    uses: ./.github/workflows/stream-leg.yml
+    secrets: inherit
+    with:
+      leg: '26'
+
+  leg27:
+    needs: [gate, leg26]
+    if: ${{ !cancelled() && needs.gate.outputs.go == 'true' }}
+    uses: ./.github/workflows/stream-leg.yml
+    secrets: inherit
+    with:
+      leg: '27'
+
+  leg28:
+    needs: [gate, leg27]
+    if: ${{ !cancelled() && needs.gate.outputs.go == 'true' }}
+    uses: ./.github/workflows/stream-leg.yml
+    secrets: inherit
+    with:
+      leg: '28'
